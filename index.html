@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <title>Курси валют</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" href="logo.png">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="logo-block">
+        <div class="logo-icon">📈</div>
+        <div>
+          <h1>Курси валют</h1>
+          <p class="subtitle">Актуальні курси Monobank</p>
+        </div>
+      </div>
+      <button id="refreshBtn" class="btn-primary">
+        ⟳ Оновити
+      </button>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <div class="update-row">
+      <div class="update-pill">
+        <span>⏱ Оновлено:&nbsp;</span>
+        <span id="lastUpdate">—</span>
+      </div>
+    </div>
+    <p id="ratesStatus" class="cny-note" role="status"></p>
+
+    <div class="cny-calculator">
+      <h2>Калькулятор юанів</h2>
+      <div class="cny-steps-row">
+        <div class="cny-step">
+          <label class="cny-label" for="cnyAmount">Сума в юанях (CNY)</label>
+          <input id="cnyAmount" type="number" min="0" step="any" placeholder="1000" />
+        </div>
+        <div class="cny-arrow">→</div>
+        <div class="cny-step">
+          <div class="cny-label">Сума з комісією 3%</div>
+          <div id="cnyWithFee" class="cny-value">0.00 CNY</div>
+        </div>
+        <div class="cny-arrow">→</div>
+        <div class="cny-step">
+          <div class="cny-label">Сума в гривнях</div>
+          <div id="cnyInUah" class="cny-value" aria-live="polite">—</div>
+        </div>
+      </div>
+      <p id="cnyRate" class="cny-note" aria-live="polite">Курс Monobank: завантаження…</p>
+      <p class="cny-note">
+        Розрахунок: сума в юанях × 1,03 × курс CNY/UAH з API Monobank.
+      </p>
+      <p class="cny-note">Курс береться на момент оновлення. Курс списання за карткою може відрізнятися.</p>
+    </div>
+
+    <div class="grid">
+      <section id="cardsContainer" class="cards"></section>
+
+      <aside class="converter">
+        <h2>Конвертер валют</h2>
+        <div class="converter-block">
+          <label for="amountInput">Сума</label>
+          <input id="amountInput" type="number" value="100" min="0" step="any" />
+          <select id="fromCurrency" aria-label="Вихідна валюта"></select>
+        </div>
+
+        <button id="swapBtn" class="btn-circle" aria-label="Поміняти валюти місцями">⇅</button>
+
+        <div class="converter-block">
+          <label>Результат</label>
+          <div id="resultBox" class="result-box" aria-live="polite">—</div>
+          <select id="toCurrency" aria-label="Валюта результату"></select>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>Інформація про курси валют надається виключно в ознайомчих цілях.</p>
+      <p class="footer-small">Актуальні курси можуть відрізнятися в різних банках та обмінниках.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
