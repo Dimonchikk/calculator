@@ -2,89 +2,144 @@
 <html lang="uk">
 <head>
   <meta charset="UTF-8" />
-  <title>Курси валют</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор Poizon — ціна в гривнях</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Порахуй, скільки коштуватиме товар з Poizon у гривнях за актуальним курсом Monobank." />
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/png" href="logo.png">
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <div class="logo-block">
-        <div class="logo-icon">📈</div>
-        <div>
-          <h1>Курси валют</h1>
-          <p class="subtitle">Актуальні курси Monobank</p>
-        </div>
-      </div>
-      <button id="refreshBtn" class="btn-primary">
-        ⟳ Оновити
+      <a class="brand" href="./">
+        <img src="logo.png" alt="" class="brand-logo" width="32" height="32" />
+        <span class="brand-name">Калькулятор<b>Poizon</b></span>
+      </a>
+      <button id="refreshBtn" class="btn-ghost" type="button" aria-label="Оновити курси">
+        <svg class="icon-refresh" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="btn-label">Оновити</span>
       </button>
     </div>
   </header>
 
-  <main class="container main-layout">
-    <div class="update-row">
-      <div class="update-pill">
-        <span>⏱ Оновлено:&nbsp;</span>
-        <span id="lastUpdate">—</span>
-      </div>
-    </div>
-    <p id="ratesStatus" class="cny-note" role="status"></p>
-
-    <div class="cny-calculator">
-      <h2>Калькулятор юанів</h2>
-      <div class="cny-steps-row">
-        <div class="cny-step">
-          <label class="cny-label" for="cnyAmount">Сума в юанях (CNY)</label>
-          <input id="cnyAmount" type="number" min="0" step="any" placeholder="1000" />
-        </div>
-        <div class="cny-arrow">→</div>
-        <div class="cny-step">
-          <div class="cny-label">Сума з комісією 3%</div>
-          <div id="cnyWithFee" class="cny-value">0.00 CNY</div>
-        </div>
-        <div class="cny-arrow">→</div>
-        <div class="cny-step">
-          <div class="cny-label">Сума в гривнях</div>
-          <div id="cnyInUah" class="cny-value" aria-live="polite">—</div>
+  <main class="container main">
+    <!-- Головний калькулятор -->
+    <section class="calc" aria-labelledby="calcTitle">
+      <div class="calc-head">
+        <h1 id="calcTitle">Скільки це в гривнях?</h1>
+        <div class="live">
+          <span class="dot" id="liveDot"></span>
+          <span id="lastUpdate">Завантаження курсу…</span>
         </div>
       </div>
-      <p id="cnyRate" class="cny-note" aria-live="polite">Курс Monobank: завантаження…</p>
-      <p class="cny-note">
-        Розрахунок: сума в юанях × 1,03 × курс CNY/UAH з API Monobank.
-      </p>
-      <p class="cny-note">Курс береться на момент оновлення. Курс списання за карткою може відрізнятися.</p>
-    </div>
 
-    <div class="grid">
-      <section id="cardsContainer" class="cards"></section>
+      <label class="price-field" for="cnyAmount">
+        <span class="price-label">Ціна на Poizon</span>
+        <span class="price-input-wrap">
+          <span class="price-currency">¥</span>
+          <input id="cnyAmount" type="text" inputmode="decimal" autocomplete="off"
+                 placeholder="0" aria-describedby="cnyRate" />
+          <button id="clearBtn" class="clear-btn" type="button" aria-label="Очистити" hidden>×</button>
+        </span>
+      </label>
 
-      <aside class="converter">
-        <h2>Конвертер валют</h2>
-        <div class="converter-block">
-          <label for="amountInput">Сума</label>
-          <input id="amountInput" type="number" value="100" min="0" step="any" />
-          <select id="fromCurrency" aria-label="Вихідна валюта"></select>
+      <div class="chips" role="group" aria-label="Швидкий вибір ціни">
+        <button type="button" class="chip" data-v="199">¥199</button>
+        <button type="button" class="chip" data-v="399">¥399</button>
+        <button type="button" class="chip" data-v="599">¥599</button>
+        <button type="button" class="chip" data-v="899">¥899</button>
+        <button type="button" class="chip" data-v="1299">¥1299</button>
+      </div>
+
+      <div class="total" aria-live="polite">
+        <div class="total-label">До оплати</div>
+        <div class="total-row">
+          <div id="cnyInUah" class="total-value">— ₴</div>
+          <button id="copyBtn" class="copy-btn" type="button" aria-label="Скопіювати суму" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <dl class="breakdown">
+        <div class="bd-row">
+          <dt>Ціна товару</dt>
+          <dd id="cnyBase">¥0.00</dd>
+        </div>
+        <div class="bd-row">
+          <dt>Комісія 3%</dt>
+          <dd id="cnyFee">+ ¥0.00</dd>
+        </div>
+        <div class="bd-row">
+          <dt>Разом у юанях</dt>
+          <dd id="cnyWithFee">¥0.00</dd>
+        </div>
+        <div class="bd-row muted">
+          <dt>Курс Monobank</dt>
+          <dd id="cnyRate">—</dd>
+        </div>
+      </dl>
+
+      <p id="ratesStatus" class="status" role="status"></p>
+    </section>
+
+    <!-- Курси -->
+    <section class="block" aria-labelledby="ratesTitle">
+      <div class="block-head">
+        <h2 id="ratesTitle">Курси Monobank</h2>
+        <span class="block-hint">купівля / продаж</span>
+      </div>
+      <div id="cardsContainer" class="rates">
+        <div class="rate skeleton"></div>
+        <div class="rate skeleton"></div>
+        <div class="rate skeleton"></div>
+      </div>
+    </section>
+
+    <!-- Конвертер -->
+    <section class="block" aria-labelledby="convTitle">
+      <div class="block-head">
+        <h2 id="convTitle">Конвертер валют</h2>
+      </div>
+      <div class="converter">
+        <div class="conv-field">
+          <label for="amountInput">Віддаю</label>
+          <div class="conv-row">
+            <input id="amountInput" type="text" inputmode="decimal" value="100" autocomplete="off" />
+            <select id="fromCurrency" aria-label="Вихідна валюта"></select>
+          </div>
         </div>
 
-        <button id="swapBtn" class="btn-circle" aria-label="Поміняти валюти місцями">⇅</button>
+        <button id="swapBtn" class="swap" type="button" aria-label="Поміняти валюти місцями">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
 
-        <div class="converter-block">
-          <label>Результат</label>
-          <div id="resultBox" class="result-box" aria-live="polite">—</div>
-          <select id="toCurrency" aria-label="Валюта результату"></select>
+        <div class="conv-field">
+          <label for="toCurrency">Отримую</label>
+          <div class="conv-row">
+            <div id="resultBox" class="conv-result" aria-live="polite">—</div>
+            <select id="toCurrency" aria-label="Валюта результату"></select>
+          </div>
         </div>
-      </aside>
-    </div>
+      </div>
+    </section>
+
+    <details class="faq">
+      <summary>Як рахується сума?</summary>
+      <p>Ціна в юанях × 1,03 (комісія 3%) × курс CNY/UAH з API Monobank. Курс береться на момент оновлення й автоматично оновлюється кожні 5 хвилин. Фактичний курс списання з картки може трохи відрізнятися.</p>
+    </details>
   </main>
 
   <footer class="footer">
-    <div class="container footer-inner">
-      <p>Інформація про курси валют надається виключно в ознайомчих цілях.</p>
-      <p class="footer-small">Актуальні курси можуть відрізнятися в різних банках та обмінниках.</p>
+    <div class="container">
+      <p>Інформація надається в ознайомчих цілях. Курси в банках і обмінниках можуть відрізнятися.</p>
     </div>
   </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
 </body>
