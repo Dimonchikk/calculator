@@ -28,6 +28,12 @@ const currencyCodes = {
 // Порядок показу в списку курсів (юань перший — він головний для Poizon)
 const ORDER = ["CNY", "USD", "EUR", "PLN", "GBP", "CHF"];
 const FEE = 0.03;
+// Митниця України (станом на 2026): безмитно до €150 на посилку,
+// понад ліміт — 10% мита + 20% ПДВ (від перевищення + мито).
+const DUTY_FREE_EUR = 150;
+const DUTY = 0.10;
+const VAT = 0.20;
+const NEAR_LIMIT = 0.85;
 
 const $ = (id) => document.getElementById(id);
 
@@ -52,6 +58,11 @@ const clearBtn = $("clearBtn");
 const copyBtn = $("copyBtn");
 const chips = document.querySelectorAll(".chip");
 const toast = $("toast");
+const customsEl = $("customs");
+const customsTitle = $("customsTitle");
+const customsEur = $("customsEur");
+const customsFill = $("customsFill");
+const customsMsg = $("customsMsg");
 
 let rates = {};
 let lastUah = NaN;
@@ -225,6 +236,7 @@ function updateCnyCalc() {
     cnyInUahEl.textContent = "— ₴";
     cnyRateEl.textContent = "недоступний";
     copyBtn.disabled = true;
+    updateCustoms(NaN);
     return;
   }
 
@@ -239,6 +251,52 @@ function updateCnyCalc() {
   lastUah = inUah;
   copyBtn.disabled = base === 0;
   cnyRateEl.textContent = `1 ¥ = ${fmt(cnyRate, 4)} ₴`;
+  updateCustoms(inUah);
+}
+
+function eurRate() {
+  const e = rates.EUR;
+  if (!e) return NaN;
+  return e.rateCross || (e.rateBuy + e.rateSell) / 2;
+}
+
+function updateCustoms(uah) {
+  const eur = eurRate();
+  if (!Number.isFinite(uah) || !Number.isFinite(eur) || eur <= 0) {
+    customsEl.className = "customs";
+    customsTitle.textContent = "Безмитний ліміт";
+    customsEur.textContent = `€${DUTY_FREE_EUR}`;
+    customsFill.style.width = "0";
+    customsMsg.textContent = "";
+    return;
+  }
+
+  const valueEur = uah / eur;
+  const ratio = valueEur / DUTY_FREE_EUR;
+  customsFill.style.width = Math.min(100, ratio * 100) + "%";
+  customsEur.textContent = `≈ €${fmt(valueEur, 0)} з €${DUTY_FREE_EUR}`;
+
+  if (ratio > 1) {
+    const excessUah = (valueEur - DUTY_FREE_EUR) * eur;
+    const duty = excessUah * DUTY;
+    const vat = (excessUah + duty) * VAT;
+    const tax = duty + vat;
+    customsEl.className = "customs over";
+    customsTitle.textContent = "⚠ Підлягає розмитненню";
+    customsMsg.innerHTML = `
+      Вартість перевищує безмитний ліміт €${DUTY_FREE_EUR}. З суми перевищення
+      (≈ €${fmt(valueEur - DUTY_FREE_EUR, 0)}) доведеться сплатити 10% мита + 20% ПДВ.
+      <div class="customs-sum"><span>Мито + ПДВ ≈</span><span>${fmt(tax)} ₴</span></div>
+      <div class="customs-sum"><span>Разом з розмитненням ≈</span><span>${fmt(uah + tax)} ₴</span></div>`;
+  } else if (ratio >= NEAR_LIMIT) {
+    customsEl.className = "customs near";
+    customsTitle.textContent = "Близько до ліміту";
+    customsMsg.innerHTML = `Залишилось ≈ <b>€${fmt(DUTY_FREE_EUR - valueEur, 0)}</b>. Доставка або дорожчий розмір можуть вивести посилку за ліміт.`;
+  } else {
+    customsEl.className = "customs";
+    customsTitle.textContent = "Безмитний ліміт";
+    customsMsg.textContent = "";
+  }
 }
 
 function showToast(msg) {

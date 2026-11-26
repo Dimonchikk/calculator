@@ -849,3 +849,104 @@ input:focus-visible {
     transition: none !important;
   }
 }
+
+/* ---------- Митниця ---------- */
+.customs {
+  --c: var(--accent);
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1.5px solid transparent;
+  transition: background 0.25s, border-color 0.25s;
+}
+
+.customs-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.customs-title {
+  color: var(--muted);
+}
+
+.customs-eur {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.customs-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+  margin-top: 9px;
+  overflow: hidden;
+}
+
+.customs-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: var(--c);
+  transition: width 0.35s var(--ease), background 0.25s;
+}
+
+.customs-msg {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.customs-msg:empty {
+  display: none;
+}
+
+.customs-msg b {
+  color: var(--text);
+}
+
+.customs.near {
+  --c: #e8a100;
+}
+
+.customs.over {
+  --c: #e5242b;
+  background: color-mix(in srgb, #e5242b 9%, var(--surface));
+  border-color: color-mix(in srgb, #e5242b 45%, transparent);
+}
+
+.customs.over .customs-title,
+.customs.over .customs-eur {
+  color: #e5242b;
+}
+
+.customs.over .customs-msg {
+  color: var(--text);
+}
+
+.customs-sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, #e5242b 25%, transparent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.customs-sum + .customs-sum {
+  border-top: 0;
+  margin-top: 2px;
+  padding-top: 0;
+}
+
+.customs-sum span:last-child {
+  color: #e5242b;
+}
