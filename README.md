@@ -14,6 +14,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-f7df1e?logo=javascript&logoColor=black)
 ![Monobank API](https://img.shields.io/badge/курс-Monobank%20API-000000)
 ![Мова](https://img.shields.io/badge/мова-УКР-ffd500?labelColor=0057b7)
+[![License: MIT](https://img.shields.io/badge/ліцензія-MIT-22c55e)](LICENSE)
 
 ### [🧮 Відкрити калькулятор](https://dimonchikk.github.io/calculator/) · [Можливості](#-можливості) · [Як рахується](#-як-рахується-сума) · [Митниця](#-митниця) · [Запуск](#-запуск-локально)
 
@@ -88,11 +89,16 @@ calculator/
 ├── style.css    — стилі (світла й темна тема, адаптив)
 ├── script.js    — курси Monobank, калькулятор, митниця, конвертер
 ├── logo.png     — іконка
-└── docs/        — скріншоти для README
+├── docs/        — скріншоти для README
+└── LICENSE      — ліцензія MIT
 ```
 
 > [!TIP]
 > Після змін у `style.css` чи `script.js` збільш номер версії в `index.html` (`?v=3` → `?v=4`). Тоді браузери не показуватимуть стару версію з кешу.
+
+## 📄 Ліцензія
+
+[MIT](LICENSE) © 2026 Dimonchikk. Код можна вільно використовувати, змінювати й поширювати, якщо зберегти повідомлення про авторство.
 
 ---
 
